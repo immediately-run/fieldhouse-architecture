@@ -2,8 +2,10 @@
 
 An interactive architecture diagram of [Fieldhouse](https://github.com/immediately-run/fieldhouse),
 the agent software factory, and [Baton](https://github.com/immediately-run/baton), the coordinator
-it runs on. Every component is clickable: what it does, its security role, the spec rules that
-govern it, and its code on GitHub. Below the diagram: the design goals, the product values
+it runs on. It opens on ten units (People, the Baton server, the host's runners, forge gate,
+inference, support and sandbox, GitHub, the model providers and push delivery). A unit opens to
+show its components. Selecting a component reveals what it links to in every unit, and its panel
+gives what it does, its security role, the spec rules that govern it, and its code on GitHub. Below the diagram: the design goals, the product values
 (Fieldhouse's axioms and practices, Baton's values) and the security guarantees the design provides.
 
 **Open it:** <https://immediately.run/present/github/immediately-run/fieldhouse-architecture/main/files/src/App.tsx>
@@ -23,9 +25,10 @@ the spec wins. Statuses (built, partly built, designed) are as of 2026-12-10.
 
 | Path | What |
 |---|---|
-| `src/data/components.ts` | every component: position, status, description, rules, links |
+| `src/data/units.ts` | the units (what opens) and the containers (tailnet, host), on a 1600 × 1200 canvas |
+| `src/data/components.ts` | every component: its unit, icon, position, status, description, rules, links |
 | `src/data/edges.ts` | the paths between components (dashed = planned) |
-| `src/data/zones.ts` | the trust zones and the canvas |
+| `src/lib/visibility.ts` | what is drawn: open units, the selection and its links; edges merged to closed units |
 | `src/data/principles.ts` | goals, axioms, practices, Baton values, security guarantees |
 | `src/components/` | the diagram, the detail panel, the index and the principle grids |
 

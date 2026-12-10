@@ -5,36 +5,44 @@ export interface Principle {
   id: string;
   title: string;
   body: string;
+  /** A Lucide icon name, for the card layouts. */
+  icon?: string;
 }
 
 export const goals: Principle[] = [
   {
     id: 'G1',
+    icon: 'Workflow',
     title: 'The full lifecycle, worked by agents.',
     body: 'A request becomes a ticket, a ticket a pull request, a pull request a merge, a merge a deploy, a deploy a measurement, a measurement a response, with coding agents doing the work and people deciding.',
   },
   {
     id: 'G2',
+    icon: 'Layers',
     title: 'Compose, don’t rebuild.',
     body: 'Open source where a good component exists (LiteLLM, Firecracker, KVM, E2B); self-built where the factory’s needs shape the part (Baton, Grove, Dibber, the forge gate, the courses).',
   },
   {
     id: 'G3',
+    icon: 'Coins',
     title: 'A limited provider budget, spent deliberately.',
     body: 'Throughput is bounded by model spend, so token efficiency is a design goal: sessions keep their prompt cache, subscriptions are used inside their windows, spend is attributed per work item.',
   },
   {
     id: 'G4',
+    icon: 'Gauge',
     title: 'Every scarce resource is accounted.',
     body: 'Model tokens, runner compute, human-in-the-loop requests and forge quotas are each visible and attributed to the work item that spent them, so optimisation aims where it matters most.',
   },
   {
     id: 'G5',
+    icon: 'BookOpen',
     title: 'Blueprints, not folklore.',
     body: 'The design is written down spec by spec and page by page, so it can be followed and audited today and adopted component by component later. Components sit in slots; the slot is named first.',
   },
   {
     id: 'G6',
+    icon: 'UsersRound',
     title: 'People govern the process, not every change.',
     body: 'Baton’s bet: the scarcest resource in a software team is people’s attention. The lock, the rules and the record hold whoever does the work, so people answer only what nothing cheaper can.',
   },
@@ -76,16 +84,26 @@ export const batonValues: Principle[] = [
 ];
 
 export const guarantees: Principle[] = [
-  { id: 'S1', title: 'A credential never crosses downward.', body: 'A leg’s sandbox holds only its leg grant: a forge token for its host’s gate and a gateway key for its models, both ending with the leg. Never a Baton key, a forge credential or a provider credential.' },
-  { id: 'S2', title: 'The blast radius is one sandbox.', body: 'Every leg runs in a fresh Firecracker microVM, destroyed when the leg ends, reaching only an egress allowlist and never the tailnet.' },
-  { id: 'S3', title: 'Runners propose; trusted runners land.', body: 'The forge gate keeps a leg off the default branch, deciding from refs and object ids, never from text a leg wrote. Only the merge runner, through the landing gate, and the human-only identity land.' },
-  { id: 'S4', title: 'No control-path change lands without a human.', body: 'Courses, leg instructions, agent configuration and CI workflows are landed by a human, shown the measured result beside the diff; a floor of protected paths in Baton cannot be removed by a course.' },
-  { id: 'S5', title: 'A record no push can rewrite.', body: 'Claims, course history, attestations, policy and grants live in Baton, outside the repository agents write. Losing them fails closed: work is reviewed and approved again.' },
-  { id: 'S6', title: 'Evidence counts by who wrote it.', body: 'Approvals come from Baton’s records, never PR comments; independent review means two reads_only runs of the exact head in fresh sandboxes.' },
-  { id: 'S7', title: 'The workflow cannot be talked out of a step.', body: 'Courses are checked by Baton, not by an agent, so a prompt-injected agent has nobody to persuade.' },
-  { id: 'S8', title: 'Host services are frozen and fail closed.', body: 'Pinned, own service user, egress-listed, no self-update. The forge gate refuses what it cannot decide.' },
-  { id: 'S9', title: 'Leg branches run CI with no secrets.', body: 'A workflow run on a leg’s branch executes its code, so it gets a read-only token and no repository secret.' },
-  { id: 'S10', title: 'Counts, not content.', body: 'No prompt or response body is kept or exported; secrets are masked before a session fans out or a sandbox is archived.' },
+  { id: 'S1',
+    icon: 'Key', title: 'A credential never crosses downward.', body: 'A leg’s sandbox holds only its leg grant: a forge token for its host’s gate and a gateway key for its models, both ending with the leg. Never a Baton key, a forge credential or a provider credential.' },
+  { id: 'S2',
+    icon: 'Box', title: 'The blast radius is one sandbox.', body: 'Every leg runs in a fresh Firecracker microVM, destroyed when the leg ends, reaching only an egress allowlist and never the tailnet.' },
+  { id: 'S3',
+    icon: 'GitMerge', title: 'Runners propose; trusted runners land.', body: 'The forge gate keeps a leg off the default branch, deciding from refs and object ids, never from text a leg wrote. Only the merge runner, through the landing gate, and the human-only identity land.' },
+  { id: 'S4',
+    icon: 'Hand', title: 'No control-path change lands without a human.', body: 'Courses, leg instructions, agent configuration and CI workflows are landed by a human, shown the measured result beside the diff; a floor of protected paths in Baton cannot be removed by a course.' },
+  { id: 'S5',
+    icon: 'ScrollText', title: 'A record no push can rewrite.', body: 'Claims, course history, attestations, policy and grants live in Baton, outside the repository agents write. Losing them fails closed: work is reviewed and approved again.' },
+  { id: 'S6',
+    icon: 'SearchCheck', title: 'Evidence counts by who wrote it.', body: 'Approvals come from Baton’s records, never PR comments; independent review means two reads_only runs of the exact head in fresh sandboxes.' },
+  { id: 'S7',
+    icon: 'Route', title: 'The workflow cannot be talked out of a step.', body: 'Courses are checked by Baton, not by an agent, so a prompt-injected agent has nobody to persuade.' },
+  { id: 'S8',
+    icon: 'Pin', title: 'Host services are frozen and fail closed.', body: 'Pinned, own service user, egress-listed, no self-update. The forge gate refuses what it cannot decide.' },
+  { id: 'S9',
+    icon: 'EyeOff', title: 'Leg branches run CI with no secrets.', body: 'A workflow run on a leg’s branch executes its code, so it gets a read-only token and no repository secret.' },
+  { id: 'S10',
+    icon: 'Ban', title: 'Counts, not content.', body: 'No prompt or response body is kept or exported; secrets are masked before a session fans out or a sandbox is archived.' },
 ];
 
 export const outOfScope =

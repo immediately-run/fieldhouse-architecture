@@ -8,6 +8,8 @@ export const components: Component[] = [
   // ───────────────────────────────────────────────────────────── People
   {
     id: 'owner',
+    unit: 'people',
+    icon: 'UserCog',
     name: 'Owner & operators',
     tag: 'one to three humans',
     x: 428, y: 84, w: 236, h: 76,
@@ -33,8 +35,10 @@ export const components: Component[] = [
   },
   {
     id: 'sessions',
-    name: 'Operator-driven agent sessions',
-    tag: 'a person at the keyboard',
+    unit: 'people',
+    icon: 'Terminal',
+    name: 'Operator sessions',
+    tag: 'agent sessions a person drives',
     x: 682, y: 84, w: 236, h: 76,
     trust: 'human', status: 'external', owner: 'People',
     summary:
@@ -53,6 +57,8 @@ export const components: Component[] = [
   },
   {
     id: 'phone',
+    unit: 'people',
+    icon: 'Smartphone',
     name: 'Phone',
     tag: 'Needs you, anywhere',
     x: 936, y: 84, w: 216, h: 76,
@@ -74,6 +80,8 @@ export const components: Component[] = [
   // ───────────────────────────────────────────────────────────── Baton
   {
     id: 'dashboard',
+    unit: 'baton',
+    icon: 'LayoutDashboard',
     name: 'Dashboard',
     tag: 'the factory’s one live view',
     x: 38, y: 100, w: 316, h: 76,
@@ -94,6 +102,8 @@ export const components: Component[] = [
   },
   {
     id: 'api',
+    unit: 'baton',
+    icon: 'Fingerprint',
     name: 'API · CLI · MCP',
     tag: 'SSH-signed requests',
     x: 38, y: 196, w: 316, h: 76,
@@ -115,6 +125,8 @@ export const components: Component[] = [
   },
   {
     id: 'core',
+    unit: 'baton',
+    icon: 'Lock',
     name: 'Baton core',
     tag: 'leases · claims · fencing',
     x: 38, y: 292, w: 316, h: 96,
@@ -141,6 +153,8 @@ export const components: Component[] = [
   },
   {
     id: 'courses',
+    unit: 'baton',
+    icon: 'Route',
     name: 'Course checks & gates',
     tag: 'agents propose; the course decides',
     x: 38, y: 408, w: 316, h: 76,
@@ -165,6 +179,8 @@ export const components: Component[] = [
   },
   {
     id: 'policy',
+    unit: 'baton',
+    icon: 'Scale',
     name: 'Policy, floors & guarantees',
     tag: 'one versioned document per arena',
     x: 38, y: 504, w: 316, h: 76,
@@ -188,6 +204,8 @@ export const components: Component[] = [
   },
   {
     id: 'ledger',
+    unit: 'baton',
+    icon: 'ScrollText',
     name: 'Attestations & course history',
     tag: 'evidence counts by who wrote it',
     x: 38, y: 600, w: 316, h: 76,
@@ -207,6 +225,8 @@ export const components: Component[] = [
   },
   {
     id: 'board',
+    unit: 'baton',
+    icon: 'RefreshCw',
     name: 'Board & sync',
     tag: 'a cache rebuilt from git',
     x: 38, y: 696, w: 316, h: 76,
@@ -226,6 +246,8 @@ export const components: Component[] = [
   },
   {
     id: 'needs',
+    unit: 'baton',
+    icon: 'Hand',
     name: 'Needs you',
     tag: 'interaction requests · decisions',
     x: 38, y: 792, w: 316, h: 76,
@@ -245,6 +267,8 @@ export const components: Component[] = [
   },
   {
     id: 'readings',
+    unit: 'baton',
+    icon: 'Gauge',
     name: 'Instance view & readings',
     tag: 'measurements it owns',
     x: 38, y: 888, w: 316, h: 76,
@@ -261,6 +285,8 @@ export const components: Component[] = [
   },
   {
     id: 'model',
+    unit: 'baton',
+    icon: 'Sigma',
     name: 'Formal model',
     tag: 'Quint, checked against the code',
     x: 38, y: 984, w: 316, h: 76,
@@ -274,6 +300,8 @@ export const components: Component[] = [
   },
   {
     id: 'localhost',
+    unit: 'baton',
+    icon: 'Laptop',
     name: 'Local host',
     tag: 'same core, one machine',
     x: 38, y: 1080, w: 316, h: 76,
@@ -289,9 +317,11 @@ export const components: Component[] = [
   // ───────────────────────────────────────────────────────────── Host: runners
   {
     id: 'runner',
+    unit: 'runners',
+    icon: 'Play',
     name: 'Baton runners',
-    tag: 'trusted · run only owner-approved code',
-    x: 428, y: 244, w: 236, h: 84,
+    tag: 'trusted · owner-approved code',
+    x: 428, y: 270, w: 236, h: 76,
     trust: 'host', status: 'built', owner: 'Baton',
     summary:
       'Processes on the KVM host that claim tickets and run their legs, holding the host’s Baton keys. The runner is trusted and not sandboxed; every leg’s agent is handed to a fresh sandbox.',
@@ -310,9 +340,11 @@ export const components: Component[] = [
   },
   {
     id: 'merge',
+    unit: 'runners',
+    icon: 'GitMerge',
     name: 'Merge runner',
     tag: 'trusted runners land',
-    x: 682, y: 244, w: 236, h: 84,
+    x: 682, y: 270, w: 236, h: 76,
     trust: 'host', status: 'designed', owner: 'Baton',
     summary:
       'A runner type that runs only deterministic code. It merges a PR at its exact approved head when Baton’s records hold independent approvals and the checks passed, and no changed path is protected.',
@@ -330,9 +362,11 @@ export const components: Component[] = [
   },
   {
     id: 'delivery',
+    unit: 'runners',
+    icon: 'Send',
     name: 'Delivery runner',
     tag: 'ntfy push for Needs you',
-    x: 936, y: 244, w: 216, h: 84,
+    x: 936, y: 270, w: 216, h: 76,
     trust: 'host', status: 'built', owner: 'Fieldhouse',
     summary:
       'Polls Baton’s open interaction requests and publishes each, once, to the owner’s ntfy topic, with a link as the click action.',
@@ -346,9 +380,11 @@ export const components: Component[] = [
   },
   {
     id: 'executor',
+    unit: 'runners',
+    icon: 'Rocket',
     name: 'E2B executor',
     tag: 'pinned by digest',
-    x: 428, y: 350, w: 236, h: 84,
+    x: 428, y: 358, w: 236, h: 76,
     trust: 'host', status: 'built', owner: 'Fieldhouse',
     summary:
       'The Baton executor the runner loads pinned. Every call into repository code (a leg script, its close and hand-off, the ticket source) runs in a sandbox, never in the runner’s process.',
@@ -367,9 +403,11 @@ export const components: Component[] = [
   },
   {
     id: 'legpage',
+    unit: 'runners',
+    icon: 'PanelsTopLeft',
     name: 'Leg page & leg client',
     tag: 'every leg run’s page',
-    x: 682, y: 350, w: 236, h: 84,
+    x: 682, y: 358, w: 236, h: 76,
     trust: 'host', status: 'partial', owner: 'Fieldhouse',
     summary:
       'A page the runner serves for each leg run: the session link it reports to Baton. For a joinable leg it serves the leg client, an ACP client forked from ACP UI, to steer the agent through Spotter.',
@@ -386,9 +424,11 @@ export const components: Component[] = [
   },
   {
     id: 'spotter',
+    unit: 'runners',
+    icon: 'Eye',
     name: 'Spotter',
     tag: 'one agent, many clients',
-    x: 936, y: 350, w: 216, h: 84,
+    x: 936, y: 358, w: 216, h: 76,
     trust: 'host', status: 'partial', owner: 'Fieldhouse',
     summary:
       'An ACP multiplexer: several people and clients share one live agent session. Watching is the default; stepping in is a grant.',
@@ -407,8 +447,10 @@ export const components: Component[] = [
   // ───────────────────────────────────────────────────────────── Host services: forge gate
   {
     id: 'leggate',
+    unit: 'gate',
+    icon: 'ShieldCheck',
     name: 'Leg gate',
-    tag: 'what a leg may write',
+    tag: 'what legs can push',
     x: 448, y: 534, w: 162, h: 68,
     trust: 'host', status: 'built', owner: 'Fieldhouse',
     summary:
@@ -428,8 +470,10 @@ export const components: Component[] = [
   },
   {
     id: 'landing',
+    unit: 'gate',
+    icon: 'DoorOpen',
     name: 'Landing gate',
-    tag: 'the merge runner’s door',
+    tag: 'merge runner only',
     x: 620, y: 534, w: 162, h: 68,
     trust: 'host', status: 'built', owner: 'Fieldhouse',
     summary:
@@ -447,6 +491,8 @@ export const components: Component[] = [
   },
   {
     id: 'egress',
+    unit: 'gate',
+    icon: 'Filter',
     name: 'Forge egress proxy',
     tag: 'github.com and api.github.com only',
     x: 448, y: 612, w: 334, h: 56,
@@ -469,8 +515,10 @@ export const components: Component[] = [
   // ───────────────────────────────────────────────────────────── Host services: inference
   {
     id: 'gateway',
-    name: 'Inference gateway',
-    tag: 'LiteLLM · one per host',
+    unit: 'gw',
+    icon: 'Router',
+    name: 'LLM gateway',
+    tag: 'LiteLLM · per host',
     x: 814, y: 534, w: 158, h: 68,
     trust: 'host', status: 'partial', owner: 'Fieldhouse',
     summary:
@@ -491,8 +539,10 @@ export const components: Component[] = [
   },
   {
     id: 'minter',
+    unit: 'gw',
+    icon: 'KeyRound',
     name: 'Key minter',
-    tag: 'per-leg gateway keys',
+    tag: 'per-leg keys',
     x: 978, y: 534, w: 154, h: 68,
     trust: 'host', status: 'partial', owner: 'Fieldhouse',
     summary:
@@ -510,6 +560,8 @@ export const components: Component[] = [
   },
   {
     id: 'passthrough',
+    unit: 'gw',
+    icon: 'ArrowRightLeft',
     name: 'Anthropic pass-through',
     tag: 'Claude Code’s route out (next edition)',
     x: 814, y: 612, w: 318, h: 56,
@@ -528,9 +580,11 @@ export const components: Component[] = [
   // ───────────────────────────────────────────────────────────── Host: support
   {
     id: 'archive',
+    unit: 'support',
+    icon: 'Archive',
     name: 'Leg archive',
     tag: 'masked, create-only, digested',
-    x: 428, y: 700, w: 236, h: 72,
+    x: 436, y: 726, w: 232, h: 50,
     trust: 'host', status: 'built', owner: 'Fieldhouse',
     summary:
       'Before a sandbox is destroyed, what only it holds about the run (the harness’s sessions and logs, and every call’s output) is written to the host under repository / ticket / leg / run.',
@@ -541,9 +595,11 @@ export const components: Component[] = [
   },
   {
     id: 'embed',
+    unit: 'support',
+    icon: 'Flame',
     name: 'E2B runtime',
     tag: 'self-hosted Firecracker',
-    x: 682, y: 700, w: 236, h: 72,
+    x: 682, y: 726, w: 232, h: 50,
     trust: 'host', status: 'built', owner: 'Third party',
     summary:
       'Self-hosted E2B (Embed) on the KVM host: it builds the leg template and boots Firecracker microVMs from it.',
@@ -560,9 +616,11 @@ export const components: Component[] = [
   },
   {
     id: 'baseline',
+    unit: 'support',
+    icon: 'Pin',
     name: 'Host baseline & audit',
     tag: 'pins, users, nft rules',
-    x: 936, y: 700, w: 216, h: 72,
+    x: 928, y: 726, w: 216, h: 50,
     trust: 'host', status: 'partial', owner: 'Fieldhouse',
     summary:
       'What every host is: pinned services, a service user each, egress rules, and the installer that lays them down in re-runnable phases. The audit computes each arena’s status word.',
@@ -581,9 +639,11 @@ export const components: Component[] = [
   // ───────────────────────────────────────────────────────────── Sandbox
   {
     id: 'harness',
+    unit: 'sandbox',
+    icon: 'Bot',
     name: 'Agent harness',
     tag: 'Claude Code · opencode',
-    x: 446, y: 838, w: 220, h: 86,
+    x: 446, y: 846, w: 220, h: 84,
     trust: 'sandbox', status: 'built', owner: 'Third party',
     summary:
       'The coding agent doing the leg: untrusted, confined, and reviewed (Axiom 2). Started without a shell, stdin never an open pipe; its exit is its completion.',
@@ -601,9 +661,11 @@ export const components: Component[] = [
   },
   {
     id: 'checkout',
+    unit: 'sandbox',
+    icon: 'FileCode',
     name: 'Leg stub & checkout',
     tag: 'the ticket is the record',
-    x: 682, y: 838, w: 220, h: 86,
+    x: 682, y: 846, w: 220, h: 84,
     trust: 'sandbox', status: 'built', owner: 'Baton',
     summary:
       'The leg’s script from the course and a checkout of its own. One heading per leg on the ticket’s branch records the work; every course that records work is one ticket, one PR, one merge.',
@@ -614,9 +676,11 @@ export const components: Component[] = [
   },
   {
     id: 'grant',
+    unit: 'sandbox',
+    icon: 'Key',
     name: 'Leg grant',
     tag: 'forge token + gateway key',
-    x: 918, y: 838, w: 218, h: 86,
+    x: 918, y: 846, w: 218, h: 84,
     trust: 'sandbox', status: 'partial', owner: 'Fieldhouse',
     summary:
       'Everything a leg’s sandbox holds, levelled to it and issued for that leg alone: a forge token for its host’s gate and a gateway key for its models. Both end with the leg.',
@@ -634,9 +698,11 @@ export const components: Component[] = [
   },
   {
     id: 'review',
+    unit: 'sandbox',
+    icon: 'SearchCheck',
     name: 'Review legs',
     tag: 'two blind reads_only runs',
-    x: 446, y: 944, w: 340, h: 76,
+    x: 446, y: 950, w: 340, h: 76,
     trust: 'sandbox', status: 'partial', owner: 'Fieldhouse',
     summary:
       'Every change gets two reviews of its exact head, each its own reads_only run in a fresh sandbox, blind to the other in round one, from any model. Every finding names its category.',
@@ -653,9 +719,11 @@ export const components: Component[] = [
   },
   {
     id: 'tests',
+    unit: 'sandbox',
+    icon: 'FlaskConical',
     name: 'Tests & checks',
     tag: 'write-tests · run-tests',
-    x: 800, y: 944, w: 336, h: 76,
+    x: 800, y: 950, w: 336, h: 76,
     trust: 'sandbox', status: 'partial', owner: 'Fieldhouse',
     summary:
       'Verification is a check an agent writes, never an agent’s judgment. A test author on a different model writes the tests before implementation; run-tests runs every exit criterion at the head.',
@@ -670,9 +738,11 @@ export const components: Component[] = [
   },
   {
     id: 'allowlist',
+    unit: 'sandbox',
+    icon: 'ListChecks',
     name: 'Egress allowlist',
     tag: 'the trust hierarchy, enforced by topology',
-    x: 446, y: 1040, w: 690, h: 64,
+    x: 446, y: 1046, w: 690, h: 64,
     trust: 'sandbox', status: 'built', owner: 'Fieldhouse',
     summary:
       'A sandbox reaches only a whitelisted subset of resources (the gateway above all, and the leg gate), pinned with the executor bundle. Everything else is denied.',
@@ -685,6 +755,8 @@ export const components: Component[] = [
   // ───────────────────────────────────────────────────────────── Forge
   {
     id: 'config',
+    unit: 'forge',
+    icon: 'Settings',
     name: 'Arena config repository',
     tag: '.baton/ courses and settings',
     x: 1226, y: 100, w: 336, h: 76,
@@ -704,6 +776,8 @@ export const components: Component[] = [
   },
   {
     id: 'tickets',
+    unit: 'forge',
+    icon: 'Ticket',
     name: 'Tickets',
     tag: 'a Dibber store',
     x: 1226, y: 192, w: 336, h: 70,
@@ -720,6 +794,8 @@ export const components: Component[] = [
   },
   {
     id: 'wikis',
+    unit: 'forge',
+    icon: 'BookOpen',
     name: 'Grove wikis',
     tag: 'context, specs, docs',
     x: 1226, y: 278, w: 336, h: 70,
@@ -733,6 +809,8 @@ export const components: Component[] = [
   },
   {
     id: 'code',
+    unit: 'forge',
+    icon: 'FolderGit2',
     name: 'Code repositories',
     tag: 'leg branches · pull requests',
     x: 1226, y: 364, w: 336, h: 76,
@@ -749,6 +827,8 @@ export const components: Component[] = [
   },
   {
     id: 'default',
+    unit: 'forge',
+    icon: 'GitBranch',
     name: 'Default branch',
     tag: 'what lands',
     x: 1226, y: 456, w: 336, h: 76,
@@ -765,6 +845,8 @@ export const components: Component[] = [
   },
   {
     id: 'ci',
+    unit: 'forge',
+    icon: 'Cog',
     name: 'GitHub Actions',
     tag: 'no secrets on leg branches',
     x: 1226, y: 548, w: 336, h: 76,
@@ -783,6 +865,8 @@ export const components: Component[] = [
   // ───────────────────────────────────────────────────────────── Providers
   {
     id: 'anthropic',
+    unit: 'providers',
+    icon: 'Sparkle',
     name: 'Anthropic',
     tag: 'preferred provider (irfldhv1)',
     x: 1226, y: 760, w: 336, h: 76,
@@ -796,6 +880,8 @@ export const components: Component[] = [
   },
   {
     id: 'compat',
+    unit: 'providers',
+    icon: 'Cloud',
     name: 'OpenAI-compatible providers',
     tag: 'fallback · second author',
     x: 1226, y: 852, w: 336, h: 76,
@@ -812,6 +898,8 @@ export const components: Component[] = [
   },
   {
     id: 'chatgpt',
+    unit: 'providers',
+    icon: 'MessageSquare',
     name: 'ChatGPT subscription',
     tag: 'a sign-in the provider rotates',
     x: 1226, y: 944, w: 336, h: 76,
@@ -825,6 +913,8 @@ export const components: Component[] = [
   },
   {
     id: 'ntfy',
+    unit: 'push',
+    icon: 'Bell',
     name: 'ntfy.sh',
     tag: 'push notifications',
     x: 1226, y: 1096, w: 336, h: 72,

@@ -1,4 +1,4 @@
-import type { Component, Side } from '../data/types';
+import type { Box, Side } from '../data/types';
 
 export interface Point {
   x: number;
@@ -13,7 +13,7 @@ const NORMAL: Record<Side, Point> = {
 };
 
 /** The side of `a` that faces `b`, judged by their centres. */
-export function facingSide(a: Component, b: Component): Side {
+export function facingSide(a: Box, b: Box): Side {
   const dx = b.x + b.w / 2 - (a.x + a.w / 2);
   const dy = b.y + b.h / 2 - (a.y + a.h / 2);
   // Weight by box shape so wide boxes prefer top/bottom exits.
@@ -23,33 +23,45 @@ export function facingSide(a: Component, b: Component): Side {
   return dy > 0 ? 'bottom' : 'top';
 }
 
-function anchor(c: Component, side: Side): Point {
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/**
+ * Where a line leaves a box's side: level with the other box where the two overlap along
+ * that side, so a line between a tall box and a short one runs straight across.
+ */
+function anchor(c: Box, side: Side, toward: Box): Point {
+  const inset = Math.min(18, c.w / 4, c.h / 4);
+  const ty = clamp(toward.y + toward.h / 2, Math.max(c.y, toward.y), Math.min(c.y + c.h, toward.y + toward.h));
+  const tx = clamp(toward.x + toward.w / 2, Math.max(c.x, toward.x), Math.min(c.x + c.w, toward.x + toward.w));
   switch (side) {
     case 'top':
-      return { x: c.x + c.w / 2, y: c.y };
+      return { x: clamp(tx, c.x + inset, c.x + c.w - inset), y: c.y };
     case 'bottom':
-      return { x: c.x + c.w / 2, y: c.y + c.h };
+      return { x: clamp(tx, c.x + inset, c.x + c.w - inset), y: c.y + c.h };
     case 'left':
-      return { x: c.x, y: c.y + c.h / 2 };
+      return { x: c.x, y: clamp(ty, c.y + inset, c.y + c.h - inset) };
     case 'right':
-      return { x: c.x + c.w, y: c.y + c.h / 2 };
+      return { x: c.x + c.w, y: clamp(ty, c.y + inset, c.y + c.h - inset) };
   }
 }
 
 export interface EdgePath {
   d: string;
   mid: Point;
+  start: Point;
   end: Point;
   /** Direction of travel at the end, for the arrowhead. */
   angle: number;
+  /** Direction pointing out of the start, for a second arrowhead. */
+  startAngle: number;
 }
 
 /** A cubic Bézier from one box's side to another's, bulging outward from each side. */
-export function edgePath(a: Component, b: Component, fromSide?: Side, toSide?: Side): EdgePath {
+export function edgePath(a: Box, b: Box, fromSide?: Side, toSide?: Side): EdgePath {
   const sa = fromSide ?? facingSide(a, b);
   const sb = toSide ?? facingSide(b, a);
-  const p0 = anchor(a, sa);
-  const p3 = anchor(b, sb);
+  const p0 = anchor(a, sa, b);
+  const p3 = anchor(b, sb, a);
   const dist = Math.hypot(p3.x - p0.x, p3.y - p0.y);
   // Same-side loops hug their boxes, so they stay inside the zone they start in.
   const pull = sa === sb ? 26 + dist * 0.05 : Math.max(36, Math.min(160, dist * 0.4));
@@ -62,7 +74,10 @@ export function edgePath(a: Component, b: Component, fromSide?: Side, toSide?: S
     y: 0.125 * p0.y + 0.375 * p1.y + 0.375 * p2.y + 0.125 * p3.y,
   };
   const angle = (Math.atan2(p3.y - p2.y, p3.x - p2.x) * 180) / Math.PI;
+  const startAngle = (Math.atan2(p0.y - p1.y, p0.x - p1.x) * 180) / Math.PI;
   return {
+    start: p0,
+    startAngle,
     d: `M${p0.x},${p0.y} C${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`,
     mid,
     end: p3,

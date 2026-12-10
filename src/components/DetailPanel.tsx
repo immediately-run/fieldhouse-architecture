@@ -1,14 +1,20 @@
 import { useEffect, useRef } from 'react';
 import type { Component } from '../data/types';
 import { STATUS_LABEL, TRUST_LABEL } from '../data/labels';
+import Icon from './Icon';
+import { componentById, neighbours, unitById } from '../lib/visibility';
 
 interface Props {
   component: Component;
+  onSelectComponent: (id: string) => void;
+  onSelectUnit: (id: string) => void;
   onClose: () => void;
 }
 
-function DetailPanel({ component: c, onClose }: Props) {
+function DetailPanel({ component: c, onSelectComponent, onSelectUnit, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const unit = unitById.get(c.unit);
+  const linked = [...neighbours(c.id)].map((id) => componentById.get(id)).filter((x): x is Component => !!x);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -32,7 +38,16 @@ function DetailPanel({ component: c, onClose }: Props) {
         <button ref={closeRef} className="detail-close" type="button" onClick={onClose} aria-label="Close details">
           ×
         </button>
-        <h2>{c.name}</h2>
+        {unit && (
+          <button type="button" className="crumb" onClick={() => onSelectUnit(unit.id)}>
+            <Icon name={unit.icon} /> {unit.title}
+            <span aria-hidden="true">›</span>
+          </button>
+        )}
+        <h2>
+          <Icon name={c.icon} className="detail-icon" />
+          {c.name}
+        </h2>
         <p className="detail-tag">{c.tag}</p>
       </header>
 
@@ -52,6 +67,27 @@ function DetailPanel({ component: c, onClose }: Props) {
             <li key={d}>{d}</li>
           ))}
         </ul>
+
+        {linked.length > 0 && (
+          <>
+            <h3>Connected to</h3>
+            <ul className="members compact">
+              {linked.map((l) => {
+                return (
+                  <li key={l.id}>
+                    <button type="button" onClick={() => onSelectComponent(l.id)} className={`status-${l.status}`}>
+                      <Icon name={l.icon} className="member-icon" />
+                      <span className="member-text">
+                        <strong>{l.name}</strong>
+                      </span>
+                      <i className="dot" aria-hidden="true" title={STATUS_LABEL[l.status]} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
 
         {c.refs.length > 0 && (
           <>

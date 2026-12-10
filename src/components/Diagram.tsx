@@ -1,41 +1,43 @@
 import { useMemo, useState } from 'react';
 import { components } from '../data/components';
-import { edges } from '../data/edges';
-import { CANVAS, zones } from '../data/zones';
-import { STATUS_LABEL } from '../data/labels';
+import { CANVAS, containers, units } from '../data/units';
 import { edgePath } from '../lib/geometry';
+import Icon from './Icon';
+import { componentById, drawnEdges, neighbours, unitById, visibleComponents } from '../lib/visibility';
+import DiagramNode from './DiagramNode';
+import DiagramUnit from './DiagramUnit';
 
 interface Props {
-  selected: string | null;
-  onSelect: (id: string) => void;
+  open: ReadonlySet<string>;
+  selectedComponent: string | null;
+  selectedUnit: string | null;
+  onSelectComponent: (id: string) => void;
+  onSelectUnit: (id: string) => void;
+  onToggleUnit: (id: string) => void;
 }
 
-const byId = new Map(components.map((c) => [c.id, c]));
-
-function Diagram({ selected, onSelect }: Props) {
+function Diagram({ open, selectedComponent, selectedUnit, onSelectComponent, onSelectUnit, onToggleUnit }: Props) {
   const [hovered, setHovered] = useState<string | null>(null);
-  const focus = hovered ?? selected;
+  const focus = hovered ?? selectedComponent ?? selectedUnit;
 
-  const paths = useMemo(
-    () =>
-      edges.map((e) => {
-        const a = byId.get(e.from);
-        const b = byId.get(e.to);
-        if (!a || !b) throw new Error(`edge ${e.from} → ${e.to} names an unknown component`);
-        return { edge: e, path: edgePath(a, b, e.fromSide, e.toSide) };
-      }),
-    [],
+  const visible = useMemo(() => visibleComponents(open, selectedComponent), [open, selectedComponent]);
+  const drawn = useMemo(
+    () => drawnEdges(visible).map((e) => ({ edge: e, path: edgePath(e.from, e.to, e.fromSide, e.toSide) })),
+    [visible],
   );
-
+  // The component in focus and its neighbours; a unit in focus has none.
   const linked = useMemo(() => {
-    const set = new Set<string>();
-    if (!focus) return set;
-    for (const e of edges) {
-      if (e.from === focus) set.add(e.to);
-      if (e.to === focus) set.add(e.from);
-    }
-    return set;
+    if (!focus || !components.some((c) => c.id === focus)) return null;
+    return neighbours(focus);
   }, [focus]);
+
+  const focusUnit = focus !== null && unitById.has(focus) ? focus : null;
+  const isActive = (e: (typeof drawn)[number]['edge']) => {
+    if (focus === null) return false;
+    if (e.from.id === focus || e.to.id === focus) return true;
+    if (focusUnit) return [...e.members].some((m) => componentById.get(m)?.unit === focusUnit);
+    return e.members.has(focus);
+  };
 
   return (
     <svg
@@ -51,104 +53,100 @@ function Diagram({ selected, onSelect }: Props) {
       </defs>
       <rect width={CANVAS.w} height={CANVAS.h} fill="url(#grid)" />
 
-      {zones.map((z) => (
-        <g key={z.id} className={`zone zone-${z.trust} zone-id-${z.id}${z.boundary ? ' boundary' : ''}`}>
-          <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={z.boundary ? 22 : 14} />
-          {z.boundary ? (
-            <text className="zone-title boundary-title" x={z.x + z.w - 16} y={z.y + 22} textAnchor="end">
-              {z.title.toUpperCase()} <tspan className="zone-sub">· {z.subtitle}</tspan>
-            </text>
-          ) : z.h < 240 ? (
-            <text className="zone-title" x={z.x + 14} y={z.y + 22}>
-              {z.title}
-              {z.subtitle && <tspan className="zone-sub"> · {z.subtitle}</tspan>}
-            </text>
-          ) : (
-            <>
-              <text className="zone-title" x={z.x + 14} y={z.y + 22}>
-                {z.title}
-              </text>
-              {z.subtitle && (
-                <text className="zone-sub" x={z.x + 14} y={z.y + 38}>
-                  {z.subtitle}
+      {containers.map((z) => {
+        return (
+          <g key={z.id} className={`container container-${z.id}${z.boundary ? ' boundary' : ''}`}>
+            <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={z.boundary ? 22 : 14} />
+            {z.boundary ? (
+              <>
+                <Icon name={z.icon} className="container-icon" x={z.x + z.w - 16 - 15} y={z.y + 10} width={15} height={15} aria-hidden="true" />
+                <text className="boundary-title" x={z.x + z.w - 38} y={z.y + 22} textAnchor="end">
+                  {z.title.toUpperCase()} <tspan className="unit-sub">· {z.subtitle}</tspan>
                 </text>
-              )}
-            </>
-          )}
-        </g>
-      ))}
+              </>
+            ) : (
+              <>
+                <Icon name={z.icon} className="container-icon" x={z.x + 12} y={z.y + 9} width={17} height={17} strokeWidth={2} aria-hidden="true" />
+                <text className="container-title" x={z.x + 35} y={z.y + 23}>
+                  {z.title}
+                  <tspan className="unit-sub"> · {z.subtitle}</tspan>
+                </text>
+              </>
+            )}
+          </g>
+        );
+      })}
+
+      {units.map((u) => {
+        const members = components.filter((c) => c.unit === u.id);
+        const isOpen = open.has(u.id);
+        return (
+          <DiagramUnit
+            key={u.id}
+            unit={u}
+            members={members}
+            open={isOpen}
+            partial={!isOpen && members.some((c) => visible.has(c.id))}
+            selected={selectedUnit === u.id}
+            focused={focus === u.id}
+            onSelect={onSelectUnit}
+            onToggle={onToggleUnit}
+            onHover={setHovered}
+          />
+        );
+      })}
 
       <g className="edges">
-        {paths.map(({ edge, path }) => {
-          const active = focus !== null && (edge.from === focus || edge.to === focus);
+        {drawn.map(({ edge, path }) => {
+          const active = isActive(edge);
           return (
-            <g
-              key={`${edge.from}-${edge.to}`}
-              className={`edge${edge.planned ? ' planned' : ''}${active ? ' active' : ''}`}
-            >
+            <g key={edge.key} className={`edge${edge.planned ? ' planned' : ''}${active ? ' active' : ''}`}>
               <path d={path.d} className="edge-line" />
               <polygon
                 className="edge-head"
                 points="0,0 -9,-4.5 -9,4.5"
                 transform={`translate(${path.end.x},${path.end.y}) rotate(${path.angle})`}
               />
+              {edge.both && (
+                <polygon
+                  className="edge-head"
+                  points="0,0 -9,-4.5 -9,4.5"
+                  transform={`translate(${path.start.x},${path.start.y}) rotate(${path.startAngle})`}
+                />
+              )}
             </g>
           );
         })}
       </g>
 
-      {components.map((c) => {
-        const isSel = selected === c.id;
-        const dim = focus !== null && focus !== c.id && !linked.has(c.id);
-        return (
-          <g
+      {components
+        .filter((c) => visible.has(c.id))
+        .map((c) => (
+          <DiagramNode
             key={c.id}
-            className={`node node-${c.trust} status-${c.status}${isSel ? ' selected' : ''}${dim ? ' dim' : ''}${linked.has(c.id) ? ' linked' : ''}`}
-            role="button"
-            tabIndex={0}
-            aria-label={`${c.name}: ${c.tag}. ${STATUS_LABEL[c.status]}.`}
-            aria-pressed={isSel}
-            onClick={() => onSelect(c.id)}
-            onKeyDown={(ev) => {
-              if (ev.key === 'Enter' || ev.key === ' ') {
-                ev.preventDefault();
-                onSelect(c.id);
-              }
-            }}
-            onMouseEnter={() => setHovered(c.id)}
-            onMouseLeave={() => setHovered(null)}
-            onFocus={() => setHovered(c.id)}
-            onBlur={() => setHovered(null)}
-          >
-            <rect className="node-box" x={c.x} y={c.y} width={c.w} height={c.h} rx={9} />
-            <rect className="node-rail" x={c.x} y={c.y + 10} width={3} height={c.h - 20} rx={1.5} />
-            <text className="node-name" x={c.x + 14} y={c.y + c.h / 2 - 3}>
-              {c.name}
-            </text>
-            <text className="node-tag" x={c.x + 14} y={c.y + c.h / 2 + 15}>
-              {c.tag}
-            </text>
-            <circle className="node-status" cx={c.x + c.w - 13} cy={c.y + 13} r={4.5}>
-              <title>{STATUS_LABEL[c.status]}</title>
-            </circle>
-          </g>
-        );
-      })}
+            c={c}
+            selected={selectedComponent === c.id}
+            linked={linked?.has(c.id) ?? false}
+            dim={linked !== null && focus !== c.id && !linked.has(c.id)}
+            revealed={!open.has(c.unit)}
+            onSelect={onSelectComponent}
+            onHover={setHovered}
+          />
+        ))}
+
       <g className="edge-labels" aria-hidden="true">
-        {paths
-          .filter(({ edge }) => edge.label && focus !== null && (edge.from === focus || edge.to === focus))
-          .map(({ edge, path }) => (
-            <text
-              key={`${edge.from}-${edge.to}`}
-              className="edge-label"
-              x={path.mid.x}
-              y={path.mid.y}
-              textAnchor="middle"
-              dy="4"
-            >
-              {edge.label}
-            </text>
-          ))}
+        {drawn
+          // Labels only for a component in focus: a unit's many paths would pile their labels up.
+          .filter(({ edge }) => linked !== null && edge.labels.length > 0 && isActive(edge))
+          .map(({ edge, path }) => {
+            const shown = edge.labels.slice(0, 2).join(' · ');
+            const more = edge.labels.length > 2 ? ` +${edge.labels.length - 2}` : '';
+            return (
+              <text key={edge.key} className="edge-label" x={path.mid.x} y={path.mid.y} textAnchor="middle" dy="4">
+                {shown + more}
+              </text>
+            );
+          })}
       </g>
     </svg>
   );

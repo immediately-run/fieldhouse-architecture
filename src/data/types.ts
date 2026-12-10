@@ -13,21 +13,42 @@ export interface Link {
   private?: boolean;
 }
 
-export interface Zone {
-  id: string;
-  title: string;
-  subtitle?: string;
+/** A box with a position on the canvas: a unit, a container or a component. */
+export interface Box {
   x: number;
   y: number;
   w: number;
   h: number;
+}
+
+/** A group of components that opens and closes as one: the diagram's first level. */
+export interface Unit extends Box {
+  id: string;
+  title: string;
+  /** One line under the title when the unit is open. */
+  subtitle: string;
+  /** Two or three short lines shown on the closed tile and in the unit's panel. */
+  blurb: string;
+  points: string[];
+  icon: string;
   trust: Trust;
-  /** Drawn as a dashed boundary rather than a filled area. */
+}
+
+/** A drawn boundary that groups units and never opens (the tailnet, the host). */
+export interface Container extends Box {
+  id: string;
+  title: string;
+  subtitle?: string;
+  icon: string;
+  trust: Trust;
   boundary?: boolean;
 }
 
 export interface Component {
   id: string;
+  /** The unit this component belongs to. */
+  unit: string;
+  icon: string;
   name: string;
   /** One line under the name on the diagram. */
   tag: string;

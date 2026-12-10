@@ -5,23 +5,56 @@ import './App.css';
 import { useCallback, useState } from 'react';
 import Diagram from './components/Diagram';
 import DetailPanel from './components/DetailPanel';
+import UnitPanel from './components/UnitPanel';
 import Legend from './components/Legend';
 import ComponentIndex from './components/ComponentIndex';
 import PrincipleGrid from './components/PrincipleGrid';
 import ThemeSwitch from './components/ThemeSwitch';
+import Icon from './components/Icon';
 import { components } from './data/components';
+import { units } from './data/units';
 import { axioms, batonValues, goals, guarantees, outOfScope, practices, stageNote } from './data/principles';
 
 const GH = 'https://github.com/immediately-run';
 
+type Selection = { kind: 'unit' | 'component'; id: string } | null;
+
 function App() {
-  const [selected, setSelected] = useState<string | null>(null);
-  const current = components.find((c) => c.id === selected) ?? null;
-  const close = useCallback(() => setSelected(null), []);
-  const select = useCallback((id: string) => setSelected((s) => (s === id ? null : id)), []);
+  // Units start closed: the first view is ten labelled units, and detail arrives as the
+  // reader asks for it (a unit opens on click; a selection reveals what it links to).
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
+  const [selection, setSelection] = useState<Selection>(null);
+
+  const selectedComponent = selection?.kind === 'component' ? selection.id : null;
+  const selectedUnit = selection?.kind === 'unit' ? selection.id : null;
+  const component = components.find((c) => c.id === selectedComponent) ?? null;
+  const unit = units.find((u) => u.id === selectedUnit) ?? null;
+
+  const close = useCallback(() => setSelection(null), []);
+  const selectComponent = useCallback(
+    (id: string) => setSelection((s) => (s?.kind === 'component' && s.id === id ? null : { kind: 'component', id })),
+    [],
+  );
+  const selectUnit = useCallback((id: string) => {
+    setOpen((o) => new Set(o).add(id));
+    setSelection({ kind: 'unit', id });
+  }, []);
+  const toggleUnit = useCallback((id: string) => {
+    setOpen((o) => {
+      const next = new Set(o);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+  const openAll = useCallback(() => setOpen(new Set(units.map((u) => u.id))), []);
+  const closeAll = useCallback(() => {
+    setOpen(new Set());
+    setSelection(null);
+  }, []);
 
   return (
-    <div className={`page${current ? ' panel-open' : ''}`}>
+    <div className="page">
       <nav className="top">
         <span className="logo">
           <span className="mark" aria-hidden="true" />
@@ -47,24 +80,38 @@ function App() {
           <strong>Fieldhouse</strong> is the building the agent factory runs in: KVM hosts, the Baton runners on
           them, a fresh Firecracker sandbox for every leg, and the host services that hold every credential.{' '}
           <strong>Baton</strong> is the coordinator: the lock and the live record, which checks every move against a
-          course no agent can talk its way out of. Select any component for what it does, its security role, the rules
-          that govern it and its code on GitHub.
+          course no agent can talk its way out of. Start from the ten units below and open the ones you care about.
         </p>
       </header>
 
       <section id="diagram" className="diagram-section">
-        <div className="wrap wide">
+        <div className="wrap wide toolbar">
           <Legend />
+          <div className="toolbar-actions">
+            <button type="button" className="tbtn" onClick={openAll} disabled={open.size === units.length}>
+              <Icon name="Layers" size={15} /> Open all
+            </button>
+            <button type="button" className="tbtn" onClick={closeAll} disabled={open.size === 0 && !selection}>
+              <Icon name="Box" size={15} /> Close all
+            </button>
+          </div>
         </div>
+        <p className="wrap wide hint">
+          <Icon name="Target" size={14} /> Select a unit to open it. Select a component to see what it links to, in
+          every unit.
+        </p>
         <div className="diagram-scroll">
-          <Diagram selected={selected} onSelect={select} />
+          <Diagram
+            open={open}
+            selectedComponent={selectedComponent}
+            selectedUnit={selectedUnit}
+            onSelectComponent={selectComponent}
+            onSelectUnit={selectUnit}
+            onToggleUnit={toggleUnit}
+          />
         </div>
         <div className="wrap wide">
-          <p className="hint">
-            Hover a component to trace and label its paths; select it for details. On a small screen, scroll the diagram
-            sideways or use the index below.
-          </p>
-          <ComponentIndex onSelect={select} />
+          <ComponentIndex onSelectComponent={selectComponent} onSelectUnit={selectUnit} />
         </div>
       </section>
 
@@ -122,7 +169,24 @@ function App() {
         </p>
       </footer>
 
-      {current && <DetailPanel key={current.id} component={current} onClose={close} />}
+      {component && (
+        <DetailPanel
+          key={component.id}
+          component={component}
+          onSelectComponent={selectComponent}
+          onSelectUnit={selectUnit}
+          onClose={close}
+        />
+      )}
+      {unit && (
+        <UnitPanel
+          key={unit.id}
+          unit={unit}
+          members={components.filter((c) => c.unit === unit.id)}
+          onSelectComponent={selectComponent}
+          onClose={close}
+        />
+      )}
     </div>
   );
 }
