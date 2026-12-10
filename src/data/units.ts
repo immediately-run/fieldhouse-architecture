@@ -124,7 +124,7 @@ export const units: Unit[] = [
     points: [
       'Holds only its leg grant: a gate token and a gateway key, both ending with the leg.',
       'Reaches only an egress allowlist; never the tailnet.',
-      'Review and test legs run here too, each in a fresh sandbox.',
+      'Spotter shares the agent’s live session with the people who join it; review and test legs run in fresh sandboxes of their own.',
     ],
     icon: 'Box',
     x: 426, y: 796, w: 728, h: 378,

@@ -57,7 +57,7 @@ export interface EdgePath {
 }
 
 /** A cubic Bézier from one box's side to another's, bulging outward from each side. */
-export function edgePath(a: Box, b: Box, fromSide?: Side, toSide?: Side): EdgePath {
+export function edgePath(a: Box, b: Box, fromSide?: Side, toSide?: Side, labelAt = 0.5): EdgePath {
   const sa = fromSide ?? facingSide(a, b);
   const sb = toSide ?? facingSide(b, a);
   const p0 = anchor(a, sa, b);
@@ -69,9 +69,11 @@ export function edgePath(a: Box, b: Box, fromSide?: Side, toSide?: Side): EdgePa
   const nb = NORMAL[sb];
   const p1 = { x: p0.x + na.x * pull, y: p0.y + na.y * pull };
   const p2 = { x: p3.x + nb.x * pull, y: p3.y + nb.y * pull };
+  const t = labelAt;
+  const [k0, k1, k2, k3] = [(1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t ** 2, t ** 3];
   const mid = {
-    x: 0.125 * p0.x + 0.375 * p1.x + 0.375 * p2.x + 0.125 * p3.x,
-    y: 0.125 * p0.y + 0.375 * p1.y + 0.375 * p2.y + 0.125 * p3.y,
+    x: k0 * p0.x + k1 * p1.x + k2 * p2.x + k3 * p3.x,
+    y: k0 * p0.y + k1 * p1.y + k2 * p2.y + k3 * p3.y,
   };
   const angle = (Math.atan2(p3.y - p2.y, p3.x - p2.x) * 180) / Math.PI;
   const startAngle = (Math.atan2(p0.y - p1.y, p0.x - p1.x) * 180) / Math.PI;

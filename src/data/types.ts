@@ -76,6 +76,8 @@ export interface Edge {
   /** Which side of each box the line leaves and enters by, when the default is wrong. */
   fromSide?: Side;
   toSide?: Side;
+  /** Where along the line its label sits, 0 to 1 (default 0.5): to keep two labels apart. */
+  labelAt?: number;
 }
 
 export type Side = 'top' | 'bottom' | 'left' | 'right';

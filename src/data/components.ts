@@ -407,10 +407,10 @@ export const components: Component[] = [
     icon: 'PanelsTopLeft',
     name: 'Leg page & leg client',
     tag: 'every leg run’s page',
-    x: 682, y: 358, w: 236, h: 76,
+    x: 682, y: 358, w: 470, h: 76,
     trust: 'host', status: 'partial', owner: 'Fieldhouse',
     summary:
-      'A page the runner serves for each leg run: the session link it reports to Baton. For a joinable leg it serves the leg client, an ACP client forked from ACP UI, to steer the agent through Spotter.',
+      'A page the runner serves on the host for each leg run: the session link it reports to Baton. For a joinable leg it serves the leg client, an ACP client forked from ACP UI, whose socket is a byte tunnel to the Spotter in the leg’s sandbox.',
     does: [
       'Shows a leg that runs no agent (such as run-tests) as its terminal output.',
       'The leg client is a vendored static bundle, checked in, because the executor is pinned and the host builds nothing.',
@@ -424,24 +424,27 @@ export const components: Component[] = [
   },
   {
     id: 'spotter',
-    unit: 'runners',
+    unit: 'sandbox',
     icon: 'Eye',
     name: 'Spotter',
     tag: 'one agent, many clients',
-    x: 936, y: 358, w: 216, h: 76,
-    trust: 'host', status: 'partial', owner: 'Fieldhouse',
+    x: 918, y: 950, w: 218, h: 76,
+    trust: 'sandbox', status: 'partial', owner: 'Fieldhouse',
     summary:
-      'An ACP multiplexer: several people and clients share one live agent session. Watching is the default; stepping in is a grant.',
+      'An ACP multiplexer inside the leg’s sandbox, between the agent harness and its clients: several people and clients share one live agent session. Watching is the default; stepping in is a grant.',
     does: [
-      'Attributes every input to the person who sent it and writes the session to an ordered journal.',
-      'The one way a person enters a leg’s session, with a join Baton mints for them.',
+      'Runs the leg’s agent (opencode in ACP mode) as its only child; the executor writes its configuration for each run.',
+      'A person reaches it from the leg page, through E2B’s proxy on the host, with a join Baton mints for that person.',
+      'Attributes every input to the person who sent it and writes the session to a hash-chained journal.',
     ],
     security: [
-      'Masks secrets before anything fans out.',
+      'Untrusted, like everything in the sandbox: the executor follows the journal itself and recomputes every record’s hash chain, never trusting Spotter’s own check.',
+      'Verifies each join and enforces what `view` and `steer` may send; an autonomous leg’s Spotter is view-only, whatever join a person holds.',
+      'Runs under its own user, its binary pinned and root-owned in the sandbox template; masks secrets before anything fans out.',
       'Review legs and every leg a trusted runner runs are autonomous: no person steers a verdict or a landing outside Baton’s record.',
     ],
-    refs: ['R-FH-79', 'R-BTN-195'],
-    links: [repo('acp-spotter', 'immediately-run/acp-spotter'), fh('sandbox/e2b/executor/spotter.mjs', 'spotter.mjs')],
+    refs: ['R-FH-79', 'R-FH-80', 'R-FH-82', 'R-BTN-195', 'FLDH-82', 'FLDH-83'],
+    links: [repo('acp-spotter', 'immediately-run/acp-spotter'), fh('sandbox/e2b/executor/spotter.mjs', 'executor/spotter.mjs')],
   },
 
   // ───────────────────────────────────────────────────────────── Host services: forge gate
@@ -702,7 +705,7 @@ export const components: Component[] = [
     icon: 'SearchCheck',
     name: 'Review legs',
     tag: 'two blind reads_only runs',
-    x: 446, y: 950, w: 340, h: 76,
+    x: 446, y: 950, w: 220, h: 76,
     trust: 'sandbox', status: 'partial', owner: 'Fieldhouse',
     summary:
       'Every change gets two reviews of its exact head, each its own reads_only run in a fresh sandbox, blind to the other in round one, from any model. Every finding names its category.',
@@ -723,7 +726,7 @@ export const components: Component[] = [
     icon: 'FlaskConical',
     name: 'Tests & checks',
     tag: 'write-tests · run-tests',
-    x: 800, y: 950, w: 336, h: 76,
+    x: 682, y: 950, w: 220, h: 76,
     trust: 'sandbox', status: 'partial', owner: 'Fieldhouse',
     summary:
       'Verification is a check an agent writes, never an agent’s judgment. A test author on a different model writes the tests before implementation; run-tests runs every exit criterion at the head.',

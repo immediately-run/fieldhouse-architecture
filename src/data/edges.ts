@@ -42,8 +42,9 @@ export const edges: Edge[] = [
   { from: 'phone', to: 'dashboard', label: 'open leg', fromSide: 'top', toSide: 'top' },
   { from: 'owner', to: 'dashboard', label: 'decide · approve', fromSide: 'left', toSide: 'right' },
   { from: 'dashboard', to: 'legpage', label: 'mints join', fromSide: 'right', toSide: 'left' },
-  { from: 'legpage', to: 'spotter', label: '' },
-  { from: 'spotter', to: 'harness', label: 'ACP session', fromSide: 'bottom', toSide: 'right' },
+  { from: 'legpage', to: 'spotter', label: 'join, via E2B proxy', labelAt: 0.3 },
+  { from: 'spotter', to: 'harness', label: 'runs the agent (ACP)', fromSide: 'top', toSide: 'bottom' },
+  { from: 'executor', to: 'spotter', label: 'follows + checks journal', labelAt: 0.62 },
   { from: 'owner', to: 'default', label: 'lands control paths', fromSide: 'top', toSide: 'left' },
 
   // Forge → Baton

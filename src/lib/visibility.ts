@@ -41,6 +41,7 @@ export interface DrawnEdge {
   both: boolean;
   fromSide?: Side;
   toSide?: Side;
+  labelAt?: number;
   /** The ids of the components at either end, for highlighting. */
   members: Set<string>;
 }
@@ -84,6 +85,7 @@ export function drawnEdges(visible: Set<string>): DrawnEdge[] {
       both: false,
       fromSide: exact ? e.fromSide : undefined,
       toSide: exact ? e.toSide : undefined,
+      labelAt: exact ? e.labelAt : undefined,
       members: new Set([ca.id, cb.id]),
     });
   }

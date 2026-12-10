@@ -22,7 +22,7 @@ function Diagram({ open, selectedComponent, selectedUnit, onSelectComponent, onS
 
   const visible = useMemo(() => visibleComponents(open, selectedComponent), [open, selectedComponent]);
   const drawn = useMemo(
-    () => drawnEdges(visible).map((e) => ({ edge: e, path: edgePath(e.from, e.to, e.fromSide, e.toSide) })),
+    () => drawnEdges(visible).map((e) => ({ edge: e, path: edgePath(e.from, e.to, e.fromSide, e.toSide, e.labelAt) })),
     [visible],
   );
   // The component in focus and its neighbours; a unit in focus has none.
